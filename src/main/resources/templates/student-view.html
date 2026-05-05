@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${student.name} + ' - Student Details'">Student Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .info-label {
+            font-weight: 600;
+            color: #6c757d;
+        }
+        .info-value {
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 th:text="${student.name} + ' - Details'">Student Details</h4>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="info-label">Name</div>
+                                    <div class="info-value" th:text="${student.name}">John Doe</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="info-label">Roll Number</div>
+                                    <div class="info-value" th:text="${student.rollNumber}">CS2024001</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="info-label">Email</div>
+                                    <div class="info-value">
+                                        <a th:href="@{'mailto:' + ${student.email}}" th:text="${student.email}">john.doe@example.com</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="info-label">Phone</div>
+                                    <div class="info-value">
+                                        <a th:href="@{'tel:' + ${student.phoneNumber}}" th:text="${student.phoneNumber}">+1 (555) 123-4567</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="info-label">Date of Birth</div>
+                                    <div class="info-value" th:text="${#dates.format(student.dateOfBirth, 'MMM dd, yyyy')}">Jan 15, 2000</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="info-label">GPA</div>
+                                    <div class="info-value" th:text="${#numbers.formatDecimal(student.gpa, 1, 2)}">3.50</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="info-label">Department</div>
+                                    <div class="info-value" th:text="${student.department}">Computer Science</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="info-label">Enrollment Date</div>
+                                    <div class="info-value" th:text="${#dates.format(student.enrollmentDate, 'MMM dd, yyyy')}">Aug 15, 2024</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="info-label">Status</div>
+                                    <div class="info-value">
+                                        <span th:if="${student.isActive}" class="badge bg-success">Active</span>
+                                        <span th:unless="${student.isActive}" class="badge bg-secondary">Inactive</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between">
+                            <a href="/" class="btn btn-secondary">Back to List</a>
+                            <div>
+                                <a th:href="@{'/student-edit/' + ${student.id}}" class="btn btn-warning me-2">Edit</a>
+                                <button type="button" class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Delete</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete this student?</p>
+                    <div class="alert alert-warning">
+                        <strong>Student:</strong> <span th:text="${student.name}">John Doe</span><br>
+                        <strong>Roll Number:</strong> <span th:text="${student.rollNumber}">12345</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <a th:href="@{'/student-delete/' + ${student.id}}" class="btn btn-danger">Delete</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+
+    <script>
+        function confirmDelete() {
+            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modal.show();
+        }
+    </script>
+</body>
+
+</html>

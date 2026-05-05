@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .stats-card {
+            background: #007bff;
+            color: white;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <div class="container-fluid py-4">
+        <!-- Welcome Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="text-dark mb-1"><i class="fas fa-graduation-cap text-primary me-2"></i>Student Directory</h2>
+                        <p class="text-muted mb-0">Manage and track all student information</p>
+                    </div>
+                    <a href="/student-create" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus me-2"></i>Add New Student
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row mb-4" th:if="${!students.isEmpty()}">
+            <div class="col-md-3 mb-3">
+                <div class="card stats-card border-0">
+                    <div class="card-body text-center">
+                        <i class="fas fa-users fa-2x mb-2"></i>
+                        <h4 class="mb-0" th:text="${students.size()}">0</h4>
+                        <small>Total Students</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stats-card border-0">
+                    <div class="card-body text-center">
+                        <i class="fas fa-user-check fa-2x mb-2"></i>
+                        <h4 class="mb-0" th:text="${#aggregates.sum(students.![isActive ? 1 : 0])}">0</h4>
+                        <small>Active Students</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stats-card border-0">
+                    <div class="card-body text-center">
+                        <i class="fas fa-building fa-2x mb-2"></i>
+                        <h4 class="mb-0" th:text="${students.size()}">0</h4>
+                        <small>Total Students</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stats-card border-0">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-line fa-2x mb-2"></i>
+                        <h4 class="mb-0" th:text="${#numbers.formatDecimal(#aggregates.avg(students.![gpa]), 1, 1)}">0.0</h4>
+                        <small>Avg GPA</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students Table -->
+        <div th:if="${students.isEmpty()}" class="text-center py-5">
+            <div class="empty-state">
+                <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">No Students Yet</h4>
+                <p class="text-muted mb-4">Get started by adding your first student to the system.</p>
+                <a href="/student-create" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus me-2"></i>Add Your First Student
+                </a>
+            </div>
+        </div>
+
+        <div th:if="${!students.isEmpty()}" class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-list me-2"></i>All Students</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="border-0">#</th>
+                                <th class="border-0">Student Info</th>
+                                <th class="border-0">Academic Details</th>
+                                <th class="border-0">Contact</th>
+                                <th class="border-0">Status</th>
+                                <th class="border-0 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="student, iterStat : ${students}" class="student-card">
+                                <td class="align-middle">
+                                    <span class="badge bg-secondary" th:text="${iterStat.count}">1</span>
+                                </td>
+                                <td class="align-middle">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle bg-primary text-white me-3" style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                                            <span th:text="${#strings.substring(student.name, 0, 1)}">A</span>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0" th:text="${student.name}">John Doe</h6>
+                                            <small class="text-muted" th:text="'ID: ' + ${student.rollNumber}">Roll: 12345</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="align-middle">
+                                    <div>
+                                        <span class="badge bg-info me-2" th:text="${student.department}">CS</span>
+                                        <span class="text-muted">GPA: </span>
+                                        <span th:text="${#numbers.formatDecimal(student.gpa, 1, 2)}">3.50</span>
+                                    </div>
+                                    <small class="text-muted">
+                                        Enrolled: <span th:text="${#dates.format(student.enrollmentDate, 'MMM dd, yyyy')}">Jan 15, 2024</span>
+                                    </small>
+                                </td>
+                                <td class="align-middle">
+                                    <div>
+                                        <i class="fas fa-envelope text-muted me-1"></i>
+                                        <a th:href="@{'mailto:' + ${student.email}}" class="text-decoration-none" th:text="${student.email}">john@example.com</a>
+                                    </div>
+                                    <div>
+                                        <i class="fas fa-phone text-muted me-1"></i>
+                                        <a th:href="@{'tel:' + ${student.phoneNumber}}" class="text-decoration-none" th:text="${student.phoneNumber}">+1234567890</a>
+                                    </div>
+                                </td>
+                                <td class="align-middle">
+                                    <span th:if="${student.isActive}" class="badge bg-success">
+                                        <i class="fas fa-check me-1"></i>Active
+                                    </span>
+                                    <span th:unless="${student.isActive}" class="badge bg-warning">
+                                        <i class="fas fa-pause me-1"></i>Inactive
+                                    </span>
+                                </td>
+                                <td class="align-middle text-center">
+                                    <a th:href="@{'/student-view/' + ${student.id}}" class="btn btn-sm btn-outline-primary action-btn" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a th:href="@{'/student-edit/' + ${student.id}}" class="btn btn-sm btn-outline-warning action-btn" title="Edit Student">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-danger action-btn"
+                                            onclick="confirmDelete(this)"
+                                            th:data-url="@{'/student-delete/' + ${student.id}}"
+                                            th:data-name="${student.name}"
+                                            title="Delete Student">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Delete</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete student <strong id="studentName"></strong>?</p>
+                    <p class="text-danger mb-0">This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <a id="confirmDeleteBtn" href="#" class="btn btn-danger">Delete Student</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+
+    <script>
+        function confirmDelete(button) {
+            const url = button.getAttribute('data-url');
+            const name = button.getAttribute('data-name');
+
+            document.getElementById('studentName').textContent = name;
+            document.getElementById('confirmDeleteBtn').href = url;
+
+            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modal.show();
+        }
+    </script>
+</body>
+
+</html>
